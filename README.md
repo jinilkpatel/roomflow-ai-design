@@ -2,9 +2,9 @@
 
 ## 🚀 Live Deployment
 
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://your-app-name.vercel.app)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://roomflow-ai-design-bca8tyy5b-jinils-projects.vercel.app/)
 
-### **[🌐 View Live Site →](https://your-app-name.vercel.app)**
+### **[🌐 View Live Site →](https://roomflow-ai-design-bca8tyy5b-jinils-projects.vercel.app/)**
 
 > **Note:** Update the link above with your actual Vercel deployment URL after deploying.  
 > Use `./update-deployment-link.sh YOUR_VERCEL_URL` to update automatically.
