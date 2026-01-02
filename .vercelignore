@@ -1,0 +1,14 @@
+# Files to ignore when deploying to Vercel
+.env
+.env.local
+.env.*.local
+node_modules
+.git
+.DS_Store
+*.log
+dist
+.vscode
+.idea
+setup-supabase.sql
+check-secrets.sh
+

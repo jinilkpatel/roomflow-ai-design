@@ -1,5 +1,15 @@
+// Deno runtime types (available in Supabase Edge Functions)
+declare const Deno: {
+  env: {
+    get(key: string): string | undefined;
+  };
+};
+
+// @ts-ignore - Deno runtime imports
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// @ts-ignore - Deno runtime imports
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
+// @ts-ignore - Deno runtime imports
 import Replicate from "https://esm.sh/replicate@0.25.2";
 
 const corsHeaders = {
@@ -13,10 +23,18 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
-    
+  
   try {
+    // Log request details for debugging
+    console.log("Request method:", req.method);
+    console.log("Request URL:", req.url);
+    const authHeader = req.headers.get("Authorization");
+    const apikeyHeader = req.headers.get("apikey");
+    console.log("Auth header present:", !!authHeader);
+    console.log("Apikey header present:", !!apikeyHeader);
+    
     const { imageUrl, prompt, transformationId } = await req.json();
-    console.log(imageUrl, prompt, transformationId);
+    console.log("Received:", { imageUrl, prompt, transformationId });
 
     if (!imageUrl || !prompt || !transformationId) {
       return new Response(
@@ -29,13 +47,43 @@ serve(async (req) => {
     }
 
     // Initialize Replicate
+    const replicateToken = Deno.env.get("REPLICATE_API_TOKEN");
+    if (!replicateToken) {
+      return new Response(
+        JSON.stringify({ error: "REPLICATE_API_TOKEN secret is not set" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 500,
+        }
+      );
+    }
     const replicate = new Replicate({
-      auth: Deno.env.get("REPLICATE_API_TOKEN"),
+      auth: replicateToken,
     });
 
     // Initialize Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    // SUPABASE_URL is automatically provided by Supabase
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    if (!supabaseUrl) {
+      return new Response(
+        JSON.stringify({ error: "SUPABASE_URL is not available" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 500,
+        }
+      );
+    }
+    // Use SERVICE_ROLE_KEY (without SUPABASE_ prefix) as secret name
+    const supabaseServiceKey = Deno.env.get("SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseServiceKey) {
+      return new Response(
+        JSON.stringify({ error: "SERVICE_ROLE_KEY secret is not set" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 500,
+        }
+      );
+    }
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     console.log("Starting room transformation for:", transformationId);
@@ -84,11 +132,18 @@ serve(async (req) => {
         status: 200,
       }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error in transform-room function:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    const errorMessage = error?.message || error?.toString() || "Unknown error";
+    return new Response(
+      JSON.stringify({ 
+        error: errorMessage,
+        details: error?.stack || undefined
+      }), 
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      }
+    );
   }
 });

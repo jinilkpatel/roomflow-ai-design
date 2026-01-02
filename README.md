@@ -67,4 +67,4 @@ RoomFlow is an AI-powered web platform that transforms photos of your rooms into
 - **Supported Image Formats:** JPG, PNG, WebP (min. 512x512px recommended).
 - **Privacy:** Your images are processed securely and never shared with third parties.
 - **Plans:** Starter, Pro, and Enterprise plans available for more transformations and features.
-- **Support:** For help, open an issue or contact the maintainer.
+- **Support:** For help, open an issue or contact Jinil Patel (maintainer).

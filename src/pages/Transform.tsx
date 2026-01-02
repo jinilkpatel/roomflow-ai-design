@@ -145,7 +145,24 @@ const Transform = () => {
         }
       });
 
-      if (error) throw error;
+      if (error) {
+        // Try to extract error message from response
+        let errorMessage = error.message || "Something went wrong";
+        // Check if error response contains error message
+        if (data && typeof data === 'object') {
+          if ('error' in data) {
+            errorMessage = String(data.error);
+          } else if ('message' in data) {
+            errorMessage = String(data.message);
+          }
+        }
+        throw new Error(errorMessage);
+      }
+      
+      // Check if data contains an error (even if no error object)
+      if (data && typeof data === 'object' && 'error' in data) {
+        throw new Error(String(data.error));
+      }
 
       toast({
         title: "Transformation started!",
@@ -161,9 +178,23 @@ const Transform = () => {
 
     } catch (error: any) {
       console.error('Transformation error:', error);
+      
+      // Extract error message
+      let errorMessage = "Something went wrong";
+      if (error?.message) {
+        errorMessage = error.message;
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      }
+      
+      // Check for specific Replicate errors
+      if (errorMessage.includes("Insufficient credit") || errorMessage.includes("402")) {
+        errorMessage = "Your Replicate account has insufficient credit. Please add credit at https://replicate.com/account/billing";
+      }
+      
       toast({
         title: "Transformation failed",
-        description: error.message || "Something went wrong",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {

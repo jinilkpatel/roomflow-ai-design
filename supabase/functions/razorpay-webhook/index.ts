@@ -55,8 +55,10 @@ serve(async (req) => {
     if (event.event === "order.paid") {
       const razorpay_order_id = event.payload.order.entity.id;
       // Update the order in Supabase DB
+      // SUPABASE_URL is automatically provided by Supabase
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      // Use SERVICE_ROLE_KEY (without SUPABASE_ prefix) as secret name
+      const supabaseServiceKey = Deno.env.get("SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const supabase = createClient(supabaseUrl, supabaseServiceKey);
       const { error: dbError } = await supabase
         .from("orders")

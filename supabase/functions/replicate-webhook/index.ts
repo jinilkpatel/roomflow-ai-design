@@ -20,8 +20,10 @@ serve(async (req) => {
     console.log('Received webhook payload:', JSON.stringify(payload, null, 2))
 
     // Initialize Supabase client
+    // SUPABASE_URL is automatically provided by Supabase
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    // Use SERVICE_ROLE_KEY (without SUPABASE_ prefix) as secret name
+    const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
     const predictionId = payload.id
