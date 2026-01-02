@@ -1,5 +1,16 @@
 # RoomFlow – AI Room Transformation Platform
 
+## 🚀 Live Deployment
+
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://your-app-name.vercel.app)
+
+### **[🌐 View Live Site →](https://your-app-name.vercel.app)**
+
+> **Note:** Update the link above with your actual Vercel deployment URL after deploying.  
+> Use `./update-deployment-link.sh YOUR_VERCEL_URL` to update automatically.
+
+---
+
 ## What is RoomFlow?
 RoomFlow is an AI-powered web platform that transforms photos of your rooms into stunning, professionally designed interiors in seconds. Simply upload a photo, choose from a variety of design styles, and let the AI generate a high-quality makeover. RoomFlow helps homeowners, renters, and interior designers visualize new possibilities for their spaces—no design experience required.
 
@@ -19,11 +30,6 @@ RoomFlow is an AI-powered web platform that transforms photos of your rooms into
 
 ---
 
-## Demo Video
-
-> Example: [Watch the RoomFlow Demo](https://youtu.be/WE6yqfj3hL4)
-
----
 
 ## Local Setup Guidelines
 
